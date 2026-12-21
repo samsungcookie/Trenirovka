@@ -37,6 +37,7 @@
       font-size: 15px;
       line-height: 1.4;
       min-height: 100vh;
+      overflow-x: hidden;
     }
 
     .app {
@@ -801,6 +802,277 @@
       opacity: 1;
       transform: translateX(-50%) translateY(0);
     }
+
+    /* v1.2 Product Search & Barcode Scanner */
+    .search-bar-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .search-input-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .search-input-wrap input {
+      padding-right: 40px;
+    }
+
+    .search-clear-btn {
+      position: absolute;
+      top: 50%;
+      right: 4px;
+      transform: translateY(-50%);
+      width: 36px;
+      height: 36px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 20px;
+      line-height: 1;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .search-clear-btn.visible {
+      display: inline-flex;
+    }
+
+    .search-clear-btn:active {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+    }
+
+    .scan-btn {
+      width: 48px;
+      min-width: 48px;
+      min-height: 44px;
+      padding: 0;
+      border-radius: 12px;
+      border: 1px solid rgba(59, 130, 246, 0.45);
+      background: rgba(59, 130, 246, 0.14);
+      color: #93c5fd;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .scan-btn:active {
+      transform: scale(0.96);
+      background: rgba(59, 130, 246, 0.24);
+    }
+
+    .search-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 8px;
+      min-height: 0;
+    }
+
+    .search-status:empty {
+      display: none;
+      margin-top: 0;
+    }
+
+    .spinner {
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(147, 197, 253, 0.25);
+      border-top-color: #93c5fd;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .search-results {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+      max-height: 360px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .search-results:empty {
+      display: none;
+      margin-top: 0;
+    }
+
+    .search-item {
+      width: 100%;
+      min-height: 44px;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: border-color 0.15s, transform 0.1s;
+    }
+
+    .search-item:active {
+      transform: scale(0.99);
+      border-color: var(--accent);
+    }
+
+    .search-item-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .search-item-title {
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.3;
+      word-break: break-word;
+    }
+
+    .search-item-brand {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .src-badge {
+      flex-shrink: 0;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+
+    .src-preset {
+      background: rgba(34, 197, 94, 0.16);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.3);
+    }
+
+    .src-local {
+      background: rgba(59, 130, 246, 0.16);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.3);
+    }
+
+    .src-off {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    /* Product Portion Modal */
+    .pm-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: -6px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .per100-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .weight-presets {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .weight-chip {
+      min-height: 44px;
+      padding: 6px 2px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .weight-chip.active {
+      border-color: var(--accent);
+      background: rgba(59, 130, 246, 0.2);
+      color: #bfdbfe;
+    }
+
+    .weight-chip:active {
+      transform: scale(0.96);
+    }
+
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin: 12px 0;
+    }
+
+    .calc-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 4px;
+      text-align: center;
+    }
+
+    .calc-val {
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .calc-lbl {
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 2px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .toast {
+      max-width: calc(100vw - 24px);
+      text-align: center;
+    }
   </style>
 </head>
 <body>
@@ -810,7 +1082,7 @@
     <header class="topbar">
       <div class="brand">
         <h1>Путь к лету</h1>
-        <span class="badge">v1.1 test</span>
+        <span class="badge">v1.2</span>
       </div>
       <button class="icon-btn" id="btnSettings" title="Настройки и цели">⚙️</button>
     </header>
@@ -835,6 +1107,33 @@
           <button class="btn btn-secondary btn-sm" id="btnEditGoalsInline">Цели</button>
         </div>
         <div class="rings-grid" id="ringsGrid"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Поиск продуктов и штрихкод</h2>
+          <span class="date-sub" id="searchCount"></span>
+        </div>
+        <div class="search-bar-row">
+          <div class="search-input-wrap">
+            <input type="text" id="foodSearchInput" placeholder="Поиск: курица, творог, протеин, бренд..." autocomplete="off" enterkeyhint="search" />
+            <button type="button" class="search-clear-btn" id="btnClearSearch" aria-label="Очистить поиск">×</button>
+          </div>
+          <button type="button" class="scan-btn" id="btnScanBarcode" title="Сканировать штрихкод" aria-label="Сканировать штрихкод">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 7V5a2 2 0 0 1 2-2h2" />
+              <path d="M17 3h2a2 2 0 0 1 2 2v2" />
+              <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
+              <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+              <line x1="7" y1="8" x2="7" y2="16" />
+              <line x1="11" y1="8" x2="11" y2="16" />
+              <line x1="14" y1="8" x2="14" y2="16" />
+              <line x1="17" y1="8" x2="17" y2="16" />
+            </svg>
+          </button>
+        </div>
+        <div class="search-status" id="searchStatus"></div>
+        <div class="search-results" id="searchResults"></div>
       </div>
 
       <div class="card">
@@ -1037,6 +1336,58 @@
         </div>
         <button type="button" class="btn btn-danger btn-sm" id="btnClearDay">Очистить выбранный день</button>
       </div>
+    </div>
+  </div>
+
+
+  <!-- Product Add Modal (v1.2) -->
+  <div class="modal-backdrop" id="productModal">
+    <div class="modal">
+      <div class="card-header" style="align-items:flex-start;">
+        <h2 class="card-title" id="pmTitle" style="text-transform:none;font-size:16px;color:var(--text);letter-spacing:0;line-height:1.3;">Продукт</h2>
+        <button type="button" class="icon-btn" id="btnCloseProductModal" style="width:40px;height:40px;flex-shrink:0;" aria-label="Закрыть">✕</button>
+      </div>
+      <div class="pm-sub" id="pmSub"></div>
+      <div class="per100-box" id="pmPer100"></div>
+
+      <form class="form-grid" id="productAddForm">
+        <div class="field">
+          <label for="pmWeight">Вес порции (г/мл)</label>
+          <input type="number" step="1" min="1" inputmode="decimal" id="pmWeight" value="100" required />
+          <div class="weight-presets" id="pmWeightPresets">
+            <button type="button" class="weight-chip" data-w="100">100 г</button>
+            <button type="button" class="weight-chip" data-w="150">150 г</button>
+            <button type="button" class="weight-chip" data-w="200">200 г</button>
+            <button type="button" class="weight-chip" data-w="300">300 г</button>
+            <button type="button" class="weight-chip" data-w="500">500 г</button>
+          </div>
+        </div>
+
+        <div class="calc-grid">
+          <div class="calc-box">
+            <div class="calc-val m-k" id="pmCalcKcal">0</div>
+            <div class="calc-lbl">ккал</div>
+          </div>
+          <div class="calc-box">
+            <div class="calc-val m-p" id="pmCalcProtein">0</div>
+            <div class="calc-lbl">Белок (г)</div>
+          </div>
+          <div class="calc-box">
+            <div class="calc-val m-c" id="pmCalcCarbs">0</div>
+            <div class="calc-lbl">Угл. (г)</div>
+          </div>
+          <div class="calc-box">
+            <div class="calc-val m-f" id="pmCalcFat">0</div>
+            <div class="calc-lbl">Жиры (г)</div>
+          </div>
+        </div>
+
+        <label class="checkbox-row" style="min-height:44px;">
+          <input type="checkbox" id="pmSavePreset" />
+          Сохранить в быстрые кнопки (как порцию)
+        </label>
+        <button type="submit" class="btn btn-primary">+ Добавить приём пищи</button>
+      </form>
     </div>
   </div>
 
@@ -1790,6 +2141,489 @@
       modal.classList.remove('open');
       renderAll();
       showToast('День очищен');
+    });
+
+
+    // --- v1.2 Built-in Russian Food Dictionary (per 100g / 100ml) ---
+    const LOCAL_FOOD_DB = [
+      { id: 'lf_chicken_breast', title: 'Куриная грудка (филе сырое)', kcal: 113, protein: 23.6, carbs: 0.4, fat: 1.9, aliases: 'курица грудка филе пп' },
+      { id: 'lf_chicken_cooked', title: 'Куриная грудка (отварная/запечённая)', kcal: 165, protein: 31.0, carbs: 0.0, fat: 3.6, aliases: 'курица грудка вареная запеченная гриль' },
+      { id: 'lf_chicken_thigh', title: 'Куриное бедро (филе без кожи)', kcal: 121, protein: 19.7, carbs: 0.0, fat: 4.5, aliases: 'курица бедро' },
+      { id: 'lf_turkey', title: 'Индейка (филе)', kcal: 104, protein: 21.6, carbs: 0.0, fat: 1.5, aliases: 'индейка грудка филе' },
+      { id: 'lf_beef_lean', title: 'Говядина (постная)', kcal: 158, protein: 22.2, carbs: 0.0, fat: 7.1, aliases: 'говядина мясо стейк' },
+      { id: 'lf_mince_chicken', title: 'Фарш куриный', kcal: 143, protein: 17.4, carbs: 0.0, fat: 8.1, aliases: 'фарш курица котлеты' },
+      { id: 'lf_mince_beef', title: 'Фарш говяжий', kcal: 218, protein: 18.6, carbs: 0.0, fat: 15.8, aliases: 'фарш говядина котлеты' },
+      { id: 'lf_salmon', title: 'Лосось / сёмга', kcal: 208, protein: 20.0, carbs: 0.0, fat: 13.4, aliases: 'лосось семга форель рыба красная' },
+      { id: 'lf_tuna', title: 'Тунец (в собственном соку)', kcal: 96, protein: 21.0, carbs: 0.0, fat: 0.9, aliases: 'тунец консервы рыба' },
+      { id: 'lf_shrimp', title: 'Креветки (очищенные)', kcal: 95, protein: 20.5, carbs: 0.2, fat: 1.2, aliases: 'креветки морепродукты' },
+      { id: 'lf_eggs', title: 'Яйца куриные', kcal: 157, protein: 12.7, carbs: 0.7, fat: 11.5, aliases: 'яйцо яйца яичница омлет' },
+      { id: 'lf_egg_white', title: 'Яичный белок', kcal: 48, protein: 11.0, carbs: 0.7, fat: 0.2, aliases: 'белок яичный омлет' },
+      { id: 'lf_tvorog_5', title: 'Творог 5%', kcal: 121, protein: 16.0, carbs: 3.0, fat: 5.0, aliases: 'творог 5% сырники' },
+      { id: 'lf_tvorog_0', title: 'Творог 0% (обезжиренный)', kcal: 71, protein: 16.5, carbs: 1.3, fat: 0.1, aliases: 'творог обезжиренный 0%' },
+      { id: 'lf_tvorog_9', title: 'Творог 9%', kcal: 159, protein: 16.7, carbs: 2.0, fat: 9.0, aliases: 'творог 9%' },
+      { id: 'lf_milk_25', title: 'Молоко 2.5%', kcal: 52, protein: 2.8, carbs: 4.7, fat: 2.5, aliases: 'молоко' },
+      { id: 'lf_milk_15', title: 'Молоко 1.5%', kcal: 44, protein: 2.8, carbs: 4.8, fat: 1.5, aliases: 'молоко нежирное' },
+      { id: 'lf_kefir', title: 'Кефир 2.5%', kcal: 53, protein: 2.9, carbs: 4.0, fat: 2.5, aliases: 'кефир' },
+      { id: 'lf_greek_yogurt', title: 'Йогурт греческий (натуральный)', kcal: 66, protein: 8.0, carbs: 3.6, fat: 2.0, aliases: 'йогурт греческий' },
+      { id: 'lf_cheese', title: 'Сыр твёрдый (45%)', kcal: 334, protein: 25.0, carbs: 0.0, fat: 26.0, aliases: 'сыр гауда российский чеддер' },
+      { id: 'lf_mozzarella', title: 'Сыр моцарелла', kcal: 280, protein: 22.0, carbs: 2.2, fat: 20.0, aliases: 'сыр моцарелла' },
+      { id: 'lf_whey', title: 'Протеиновый коктейль (сывороточный, порошок)', kcal: 380, protein: 76.0, carbs: 8.0, fat: 5.0, aliases: 'протеин whey коктейль сывороточный' },
+      { id: 'lf_protein_bar', title: 'Протеиновый батончик (средний)', kcal: 330, protein: 30.0, carbs: 25.0, fat: 12.0, aliases: 'протеин батончик' },
+      { id: 'lf_rice_dry', title: 'Рис белый (сухой)', kcal: 344, protein: 6.7, carbs: 78.9, fat: 0.7, aliases: 'рис крупа сухой' },
+      { id: 'lf_rice_cooked', title: 'Рис белый (варёный)', kcal: 116, protein: 2.2, carbs: 24.9, fat: 0.5, aliases: 'рис вареный гарнир' },
+      { id: 'lf_buckwheat_dry', title: 'Гречка (сухая)', kcal: 308, protein: 12.6, carbs: 57.1, fat: 3.3, aliases: 'гречка греча крупа' },
+      { id: 'lf_buckwheat_cooked', title: 'Гречка (варёная)', kcal: 110, protein: 4.2, carbs: 21.3, fat: 1.1, aliases: 'гречка греча вареная гарнир' },
+      { id: 'lf_pasta_dry', title: 'Макароны / спагетти (сухие)', kcal: 344, protein: 10.4, carbs: 71.5, fat: 1.1, aliases: 'макароны спагетти паста' },
+      { id: 'lf_pasta_cooked', title: 'Макароны / спагетти (варёные)', kcal: 112, protein: 3.5, carbs: 23.2, fat: 0.4, aliases: 'макароны спагетти паста вареные' },
+      { id: 'lf_oats', title: 'Овсянка (хлопья сухие)', kcal: 352, protein: 12.3, carbs: 59.5, fat: 6.1, aliases: 'овсянка овсяные хлопья геркулес каша' },
+      { id: 'lf_potato_raw', title: 'Картофель (сырой)', kcal: 77, protein: 2.0, carbs: 16.3, fat: 0.4, aliases: 'картошка картофель' },
+      { id: 'lf_potato_cooked', title: 'Картофель (отварной/запечённый)', kcal: 86, protein: 2.0, carbs: 18.0, fat: 0.1, aliases: 'картошка картофель вареный печеный пюре' },
+      { id: 'lf_bread_wg', title: 'Хлеб цельнозерновой', kcal: 247, protein: 10.0, carbs: 43.0, fat: 3.5, aliases: 'хлеб цельнозерновой тост' },
+      { id: 'lf_bread_white', title: 'Хлеб белый / батон', kcal: 265, protein: 8.1, carbs: 49.0, fat: 3.2, aliases: 'хлеб батон тост' },
+      { id: 'lf_banana', title: 'Банан', kcal: 96, protein: 1.5, carbs: 21.0, fat: 0.5, aliases: 'банан фрукт' },
+      { id: 'lf_apple', title: 'Яблоко', kcal: 47, protein: 0.4, carbs: 9.8, fat: 0.4, aliases: 'яблоко фрукт' },
+      { id: 'lf_avocado', title: 'Авокадо', kcal: 160, protein: 2.0, carbs: 8.5, fat: 14.7, aliases: 'авокадо' },
+      { id: 'lf_nuts', title: 'Орехи (миндаль/грецкий)', kcal: 610, protein: 18.0, carbs: 13.0, fat: 54.0, aliases: 'орехи миндаль грецкий арахис' },
+      { id: 'lf_olive_oil', title: 'Масло оливковое / подсолнечное', kcal: 898, protein: 0.0, carbs: 0.0, fat: 99.8, aliases: 'масло оливковое растительное подсолнечное' }
+    ];
+
+    // --- v1.2 Search, Barcode & Portion Helpers ---
+    const foodSearchInput = document.getElementById('foodSearchInput');
+    const btnClearSearch = document.getElementById('btnClearSearch');
+    const btnScanBarcode = document.getElementById('btnScanBarcode');
+    const searchStatusEl = document.getElementById('searchStatus');
+    const searchResultsEl = document.getElementById('searchResults');
+    const searchCountEl = document.getElementById('searchCount');
+
+    const productModal = document.getElementById('productModal');
+    const pmTitle = document.getElementById('pmTitle');
+    const pmSub = document.getElementById('pmSub');
+    const pmPer100 = document.getElementById('pmPer100');
+    const pmWeight = document.getElementById('pmWeight');
+    const pmWeightPresets = document.getElementById('pmWeightPresets');
+    const pmCalcKcal = document.getElementById('pmCalcKcal');
+    const pmCalcProtein = document.getElementById('pmCalcProtein');
+    const pmCalcCarbs = document.getElementById('pmCalcCarbs');
+    const pmCalcFat = document.getElementById('pmCalcFat');
+    const pmSavePreset = document.getElementById('pmSavePreset');
+
+    let searchDebounceTimer = null;
+    let searchAbortCtrl = null;
+    let searchSeq = 0;
+    let currentLocalItems = [];
+    let currentOffItems = [];
+    let activeSearchItem = null;
+
+    function round1(val) {
+      return Math.round(num(val) * 10) / 10;
+    }
+
+    function parseWeightGrams(raw) {
+      if (!raw) return null;
+      const str = String(raw).toLowerCase().replace(',', '.');
+      const match = str.match(/(\d+(?:\.\d+)?)\s*(?:кг|kg)/);
+      if (match) {
+        const g = Math.round(parseFloat(match[1]) * 1000);
+        return g >= 1 && g <= 5000 ? g : null;
+      }
+      const matchL = str.match(/(\d+(?:\.\d+)?)\s*(?:л|l)\b/);
+      if (matchL) {
+        const ml = Math.round(parseFloat(matchL[1]) * 1000);
+        return ml >= 1 && ml <= 5000 ? ml : null;
+      }
+      const matchG = str.match(/(\d+(?:\.\d+)?)\s*(?:г|гр|g|мл|ml)/);
+      if (matchG) {
+        const g = Math.round(parseFloat(matchG[1]));
+        return g >= 1 && g <= 5000 ? g : null;
+      }
+      return null;
+    }
+
+    function normalizePresetItem(p) {
+      const parsedW = parseWeightGrams(p.title);
+      if (parsedW && parsedW > 0) {
+        const factor = 100 / parsedW;
+        return {
+          id: `preset_${p.id}`,
+          source: 'preset',
+          sourceLabel: 'Пресет',
+          title: p.title,
+          baseTitle: p.title.replace(/\s*\(\s*\d+(?:[.,]\d+)?\s*(?:г|гр|g|мл|ml)\s*\)/i, '').trim() || p.title,
+          brand: 'Сохранённый пресет',
+          per100: {
+            kcal: round1(num(p.kcal) * factor),
+            protein: round1(num(p.protein) * factor),
+            carbs: round1(num(p.carbs) * factor),
+            fat: round1(num(p.fat) * factor)
+          },
+          defaultWeight: parsedW,
+          unit: 'г'
+        };
+      }
+      return {
+        id: `preset_${p.id}`,
+        source: 'preset',
+        sourceLabel: 'Пресет',
+        title: p.title,
+        baseTitle: p.title,
+        brand: 'Сохранённый пресет (1 порция ≈ 100 г)',
+        per100: {
+          kcal: round1(p.kcal),
+          protein: round1(p.protein),
+          carbs: round1(p.carbs),
+          fat: round1(p.fat)
+        },
+        defaultWeight: 100,
+        unit: 'г'
+      };
+    }
+
+    function parseOffProduct(p) {
+      if (!p) return null;
+      const title = (p.product_name_ru || p.product_name || '').trim();
+      if (!title) return null;
+      const n = p.nutriments || {};
+      let kcal = num(n['energy-kcal_100g']);
+      if (!kcal && n['energy_100g']) {
+        kcal = num(n['energy_100g']) / 4.184;
+      }
+      const protein = num(n['proteins_100g']);
+      const carbs = num(n['carbohydrates_100g']);
+      const fat = num(n['fat_100g']);
+      if (!kcal && (protein || carbs || fat)) {
+        kcal = protein * 4 + carbs * 4 + fat * 9;
+      }
+      const brand = (p.brands || '').split(',')[0].trim();
+      const servingW = parseWeightGrams(p.serving_size);
+      const qtyW = parseWeightGrams(p.quantity);
+      const defaultWeight = servingW || (qtyW && qtyW <= 500 ? qtyW : 100);
+      const metaRaw = [brand, p.serving_size || p.quantity].filter(Boolean).join(' · ');
+
+      return {
+        id: `off_${uid()}`,
+        source: 'off',
+        sourceLabel: 'OFF',
+        title,
+        baseTitle: title,
+        brand: metaRaw || 'Open Food Facts',
+        per100: {
+          kcal: Math.round(kcal),
+          protein: round1(protein),
+          carbs: round1(carbs),
+          fat: round1(fat)
+        },
+        defaultWeight,
+        unit: /мл|ml|л\b/i.test(String(p.serving_size || p.quantity || '')) ? 'мл' : 'г'
+      };
+    }
+
+    async function fetchWithTimeout(url, timeoutMs = 8000, externalSignal = null) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+      const onExternalAbort = () => ctrl.abort();
+      if (externalSignal) {
+        if (externalSignal.aborted) {
+          clearTimeout(timer);
+          throw new DOMException('Aborted', 'AbortError');
+        }
+        externalSignal.addEventListener('abort', onExternalAbort, { once: true });
+      }
+      try {
+        const res = await fetch(url, { signal: ctrl.signal });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return await res.json();
+      } finally {
+        clearTimeout(timer);
+        if (externalSignal) externalSignal.removeEventListener('abort', onExternalAbort);
+      }
+    }
+
+    function renderSearchResults() {
+      const combined = [...currentLocalItems, ...currentOffItems];
+      const q = foodSearchInput.value.trim();
+      btnClearSearch.classList.toggle('visible', q.length > 0);
+      searchCountEl.textContent = q ? `${combined.length} найд.` : '';
+
+      if (!q) {
+        searchResultsEl.innerHTML = '';
+        return;
+      }
+
+      if (!combined.length) {
+        searchResultsEl.innerHTML = '<div class="empty-state" style="padding:12px;">Ничего не найдено. Попробуйте другое название или добавьте вручную ниже.</div>';
+        return;
+      }
+
+      searchResultsEl.innerHTML = combined.map((item, idx) => {
+        const badgeCls = item.source === 'preset' ? 'src-preset' : item.source === 'local' ? 'src-local' : 'src-off';
+        return `
+          <button type="button" class="search-item" data-sr-idx="${idx}">
+            <div class="search-item-top">
+              <div class="search-item-title">${esc(item.title)}</div>
+              <span class="src-badge ${badgeCls}">${esc(item.sourceLabel)}</span>
+            </div>
+            ${item.brand ? `<div class="search-item-brand">${esc(item.brand)}</div>` : ''}
+            <div class="meal-macros">
+              <span class="m-k">${Math.round(item.per100.kcal)} ккал</span>
+              <span class="m-p">Б: ${item.per100.protein}г</span>
+              <span class="m-c">У: ${item.per100.carbs}г</span>
+              <span class="m-f">Ж: ${item.per100.fat}г</span>
+              <span style="color:var(--muted);">на 100 ${item.unit || 'г'}</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function runLocalSearch(q) {
+      const normQ = q.toLowerCase().trim();
+      if (!normQ) return [];
+      const terms = normQ.split(/\s+/).filter(Boolean);
+      const matches = [];
+
+      db.presets.forEach(p => {
+        const hay = p.title.toLowerCase();
+        if (terms.every(t => hay.includes(t))) {
+          matches.push(normalizePresetItem(p));
+        }
+      });
+
+      LOCAL_FOOD_DB.forEach(f => {
+        const hay = `${f.title} ${f.aliases || ''}`.toLowerCase();
+        if (terms.every(t => hay.includes(t))) {
+          matches.push({
+            id: f.id,
+            source: 'local',
+            sourceLabel: 'База',
+            title: f.title,
+            baseTitle: f.title,
+            brand: 'Базовый продукт',
+            per100: { kcal: f.kcal, protein: f.protein, carbs: f.carbs, fat: f.fat },
+            defaultWeight: 100,
+            unit: 'г'
+          });
+        }
+      });
+
+      return matches;
+    }
+
+    function setSearchStatus(html) {
+      searchStatusEl.innerHTML = html;
+    }
+
+    async function runOpenFoodFactsSearch(q, seq) {
+      if (searchAbortCtrl) searchAbortCtrl.abort();
+      searchAbortCtrl = new AbortController();
+
+      setSearchStatus('<span class="spinner"></span><span>Ищем брендовые продукты в Open Food Facts...</span>');
+
+      const url = `https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&action=process&json=1&page_size=12&fields=product_name,product_name_ru,brands,nutriments,serving_size,quantity`;
+
+      try {
+        const data = await fetchWithTimeout(url, 8000, searchAbortCtrl.signal);
+        if (seq !== searchSeq) return;
+        const products = Array.isArray(data && data.products) ? data.products : [];
+        currentOffItems = products.map(parseOffProduct).filter(Boolean);
+        renderSearchResults();
+        if (currentOffItems.length) {
+          setSearchStatus(`Найдено онлайн: ${currentOffItems.length}`);
+        } else {
+          setSearchStatus('В онлайн-базе совпадений нет');
+        }
+      } catch (err) {
+        if (seq !== searchSeq || (err && err.name === 'AbortError')) return;
+        setSearchStatus('Онлайн-поиск недоступен (показаны локальные результаты)');
+      }
+    }
+
+    function handleSearchInput() {
+      const q = foodSearchInput.value.trim();
+      clearTimeout(searchDebounceTimer);
+      searchSeq++;
+      const seq = searchSeq;
+
+      if (searchAbortCtrl) {
+        searchAbortCtrl.abort();
+        searchAbortCtrl = null;
+      }
+
+      if (!q) {
+        currentLocalItems = [];
+        currentOffItems = [];
+        setSearchStatus('');
+        renderSearchResults();
+        return;
+      }
+
+      currentLocalItems = runLocalSearch(q);
+      currentOffItems = [];
+      renderSearchResults();
+
+      if (q.length < 2) {
+        setSearchStatus('');
+        return;
+      }
+
+      setSearchStatus('<span class="spinner"></span><span>Подключаем онлайн-поиск...</span>');
+      searchDebounceTimer = setTimeout(() => {
+        runOpenFoodFactsSearch(q, seq);
+      }, 500);
+    }
+
+    foodSearchInput.addEventListener('input', handleSearchInput);
+
+    btnClearSearch.addEventListener('click', () => {
+      foodSearchInput.value = '';
+      handleSearchInput();
+      foodSearchInput.focus();
+    });
+
+    searchResultsEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-sr-idx]');
+      if (!btn) return;
+      const combined = [...currentLocalItems, ...currentOffItems];
+      const item = combined[parseInt(btn.dataset.srIdx, 10)];
+      if (!item) return;
+      haptic('light');
+      openProductModal(item);
+    });
+
+    // --- Barcode Scanner (Telegram WebApp) ---
+    async function lookupBarcode(rawCode) {
+      const code = String(rawCode || '').replace(/\D/g, '');
+      if (!code) {
+        showToast('Штрихкод не распознан. Попробуйте поиск по названию');
+        return;
+      }
+
+      setSearchStatus(`<span class="spinner"></span><span>Ищем штрихкод ${esc(code)}...</span>`);
+      const url = `https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}.json`;
+      try {
+        const data = await fetchWithTimeout(url, 8000);
+        setSearchStatus('');
+        if (!data || data.status !== 1 || !data.product) {
+          showToast('Товар не найден по штрихкоду. Попробуйте поиск по названию');
+          return;
+        }
+        const parsed = parseOffProduct(data.product);
+        if (!parsed) {
+          showToast('Нет данных КБЖУ для этого товара. Попробуйте поиск по названию');
+          return;
+        }
+        haptic('medium');
+        openProductModal(parsed);
+      } catch (_) {
+        setSearchStatus('');
+        showToast('Не удалось загрузить товар. Попробуйте поиск по названию');
+      }
+    }
+
+    btnScanBarcode.addEventListener('click', () => {
+      haptic('light');
+      if (tg && typeof tg.showScanQrPopup === 'function') {
+        try {
+          tg.showScanQrPopup({ text: 'Наведите камеру на штрихкод продукта' }, (scannedText) => {
+            try {
+              if (typeof tg.closeScanQrPopup === 'function') tg.closeScanQrPopup();
+            } catch (_) {}
+            lookupBarcode(scannedText);
+            return true;
+          });
+        } catch (_) {
+          showToast('Сканер недоступен. Попробуйте поиск по названию');
+        }
+      } else {
+        showToast('Сканер доступен в Telegram. Найдите продукт по названию');
+      }
+    });
+
+    // --- Product Portion Modal ---
+    function updateProductCalc() {
+      if (!activeSearchItem) return;
+      const w = Math.max(0, num(pmWeight.value));
+      const factor = w / 100;
+      const p = activeSearchItem.per100;
+      pmCalcKcal.textContent = Math.round(p.kcal * factor);
+      pmCalcProtein.textContent = round1(p.protein * factor);
+      pmCalcCarbs.textContent = round1(p.carbs * factor);
+      pmCalcFat.textContent = round1(p.fat * factor);
+
+      pmWeightPresets.querySelectorAll('.weight-chip').forEach(chip => {
+        chip.classList.toggle('active', num(chip.dataset.w) === w);
+      });
+    }
+
+    function openProductModal(item) {
+      activeSearchItem = item;
+      const unit = item.unit || 'г';
+      pmTitle.textContent = item.title;
+      const badgeCls = item.source === 'preset' ? 'src-preset' : item.source === 'local' ? 'src-local' : 'src-off';
+      pmSub.innerHTML = `<span class="src-badge ${badgeCls}">${esc(item.sourceLabel)}</span><span>${esc(item.brand || '')}</span>`;
+      pmPer100.innerHTML = `
+        <span>На 100 ${unit}:</span>
+        <span class="meal-macros">
+          <span class="m-k">${Math.round(item.per100.kcal)} ккал</span>
+          <span class="m-p">Б: ${item.per100.protein}г</span>
+          <span class="m-c">У: ${item.per100.carbs}г</span>
+          <span class="m-f">Ж: ${item.per100.fat}г</span>
+        </span>
+      `;
+      pmWeight.value = item.defaultWeight || 100;
+      pmSavePreset.checked = false;
+      updateProductCalc();
+      productModal.classList.add('open');
+    }
+
+    function closeProductModal() {
+      productModal.classList.remove('open');
+      activeSearchItem = null;
+    }
+
+    document.getElementById('btnCloseProductModal').addEventListener('click', closeProductModal);
+    productModal.addEventListener('click', (e) => {
+      if (e.target === productModal) closeProductModal();
+    });
+
+    pmWeight.addEventListener('input', updateProductCalc);
+
+    pmWeightPresets.addEventListener('click', (e) => {
+      const chip = e.target.closest('[data-w]');
+      if (!chip) return;
+      pmWeight.value = chip.dataset.w;
+      haptic('light');
+      updateProductCalc();
+    });
+
+    document.getElementById('productAddForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!activeSearchItem) return;
+      const w = Math.max(1, num(pmWeight.value));
+      const factor = w / 100;
+      const p = activeSearchItem.per100;
+      const unit = activeSearchItem.unit || 'г';
+      const wFmt = Math.round(w);
+
+      const title = `${activeSearchItem.baseTitle} (${wFmt} ${unit})`;
+      const kcal = Math.round(p.kcal * factor);
+      const protein = round1(p.protein * factor);
+      const carbs = round1(p.carbs * factor);
+      const fat = round1(p.fat * factor);
+
+      getDay(currentDate).meals.push({ id: uid(), title, kcal, protein, carbs, fat });
+
+      if (pmSavePreset.checked) {
+        db.presets.push({ id: uid(), title, kcal, protein, carbs, fat, builtin: false });
+      }
+
+      saveDB();
+      closeProductModal();
+      haptic('medium');
+      renderRings();
+      renderMeals();
+      renderPresets();
+      renderDayTab();
+      showToast(`+ ${title}`);
     });
 
     // Initial render
