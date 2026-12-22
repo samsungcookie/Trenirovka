@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Путь к лету</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script defer src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <style>
     :root {
       --bg: #0e1117;
@@ -1073,6 +1074,96 @@
       max-width: calc(100vw - 24px);
       text-align: center;
     }
+
+    /* v1.2.1 Scanner Modal & Custom Per-100g */
+    .scanner-box {
+      position: relative;
+      width: 100%;
+      min-height: 220px;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #090c11;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+
+    #scannerReader {
+      width: 100%;
+    }
+
+    #scannerReader video {
+      width: 100% !important;
+      height: auto !important;
+      border-radius: 12px;
+      object-fit: cover;
+    }
+
+    .scanner-msg {
+      padding: 16px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .manual-barcode-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .manual-barcode-row input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .manual-barcode-row .btn {
+      width: auto;
+      flex-shrink: 0;
+      padding: 10px 16px;
+    }
+
+    .search-empty-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 6px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .custom-per100-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .custom-per100-grid .field label {
+      font-size: 10px;
+      text-align: center;
+    }
+
+    .custom-per100-grid input {
+      min-height: 44px;
+      padding: 6px 4px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .status-error {
+      color: #fca5a5;
+    }
+
+    .status-ok {
+      color: #86efac;
+    }
   </style>
 </head>
 <body>
@@ -1082,7 +1173,7 @@
     <header class="topbar">
       <div class="brand">
         <h1>Путь к лету</h1>
-        <span class="badge">v1.2</span>
+        <span class="badge">v1.2.1</span>
       </div>
       <button class="icon-btn" id="btnSettings" title="Настройки и цели">⚙️</button>
     </header>
@@ -1349,6 +1440,30 @@
       </div>
       <div class="pm-sub" id="pmSub"></div>
       <div class="per100-box" id="pmPer100"></div>
+      <div id="pmCustomFields" style="display:none;">
+        <div class="field" style="margin-bottom:8px;">
+          <label for="pmCustomTitle">Название продукта</label>
+          <input type="text" id="pmCustomTitle" placeholder="Например: Круассан 7 Days с какао" />
+        </div>
+        <div class="custom-per100-grid">
+          <div class="field">
+            <label for="pmCustomKcal">Ккал/100г</label>
+            <input type="number" step="1" inputmode="decimal" id="pmCustomKcal" placeholder="450" />
+          </div>
+          <div class="field">
+            <label for="pmCustomProtein">Белки/100г</label>
+            <input type="number" step="0.1" inputmode="decimal" id="pmCustomProtein" placeholder="6" />
+          </div>
+          <div class="field">
+            <label for="pmCustomCarbs">Угл./100г</label>
+            <input type="number" step="0.1" inputmode="decimal" id="pmCustomCarbs" placeholder="48" />
+          </div>
+          <div class="field">
+            <label for="pmCustomFat">Жиры/100г</label>
+            <input type="number" step="0.1" inputmode="decimal" id="pmCustomFat" placeholder="25" />
+          </div>
+        </div>
+      </div>
 
       <form class="form-grid" id="productAddForm">
         <div class="field">
@@ -1388,6 +1503,33 @@
         </label>
         <button type="submit" class="btn btn-primary">+ Добавить приём пищи</button>
       </form>
+    </div>
+  </div>
+
+
+  <!-- Barcode Scanner Modal (v1.2.1) -->
+  <div class="modal-backdrop" id="scannerModal">
+    <div class="modal">
+      <div class="card-header" style="align-items:center;">
+        <h2 class="card-title" style="text-transform:none;font-size:16px;color:var(--text);letter-spacing:0;">Сканер штрихкода</h2>
+        <button type="button" class="icon-btn" id="btnCloseScanner" style="width:40px;height:40px;flex-shrink:0;" aria-label="Закрыть">✕</button>
+      </div>
+      <div class="scanner-box">
+        <div id="scannerReader"></div>
+        <div class="scanner-msg" id="scannerMsg" style="display:none;"></div>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label for="manualBarcodeInput">Или введите штрихкод вручную (EAN-13 / EAN-8)</label>
+          <form class="manual-barcode-row" id="manualBarcodeForm">
+            <input type="text" id="manualBarcodeInput" inputmode="numeric" pattern="[0-9]*" placeholder="Например: 5201360531226" autocomplete="off" />
+            <button type="submit" class="btn btn-primary">Найти</button>
+          </form>
+        </div>
+        <button type="button" class="btn btn-secondary" id="btnTgNativeScan" style="width:100%;display:none;">
+          Сканер Telegram (QR / запасной)
+        </button>
+      </div>
     </div>
   </div>
 
@@ -1798,6 +1940,7 @@
         document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.id === `tab-${activeTab}`));
         haptic('light');
         if (activeTab === 'day') renderDayTab();
+        if (activeTab !== 'nutrition' && typeof closeScannerModal === 'function') closeScannerModal();
       });
     });
 
@@ -2184,7 +2327,11 @@
       { id: 'lf_apple', title: 'Яблоко', kcal: 47, protein: 0.4, carbs: 9.8, fat: 0.4, aliases: 'яблоко фрукт' },
       { id: 'lf_avocado', title: 'Авокадо', kcal: 160, protein: 2.0, carbs: 8.5, fat: 14.7, aliases: 'авокадо' },
       { id: 'lf_nuts', title: 'Орехи (миндаль/грецкий)', kcal: 610, protein: 18.0, carbs: 13.0, fat: 54.0, aliases: 'орехи миндаль грецкий арахис' },
-      { id: 'lf_olive_oil', title: 'Масло оливковое / подсолнечное', kcal: 898, protein: 0.0, carbs: 0.0, fat: 99.8, aliases: 'масло оливковое растительное подсолнечное' }
+      { id: 'lf_olive_oil', title: 'Масло оливковое / подсолнечное', kcal: 898, protein: 0.0, carbs: 0.0, fat: 99.8, aliases: 'масло оливковое растительное подсолнечное' },
+      { id: 'lf_croissant_7days', title: 'Круассан 7 Days (с какао / ванилью)', kcal: 444, protein: 6.5, carbs: 47.0, fat: 25.0, aliases: 'круасан круассан 7 days 7days seven days севен дейс булка выпечка какао ваниль' },
+      { id: 'lf_croissant_7days_mini', title: 'Круассан 7 Days мини', kcal: 446, protein: 7.0, carbs: 46.0, fat: 26.0, aliases: 'круасан круассан мини 7 days 7days seven days выпечка' },
+      { id: 'lf_croissant_plain', title: 'Круассан классический', kcal: 406, protein: 8.2, carbs: 46.0, fat: 21.0, aliases: 'круасан круассан выпечка булка завтрак' },
+      { id: 'lf_snickers', title: 'Шоколадный батончик (типа Сникерс)', kcal: 488, protein: 8.6, carbs: 60.0, fat: 24.0, aliases: 'сникерс snickers шоколад батончик конфета сладкое' }
     ];
 
     // --- v1.2 Search, Barcode & Portion Helpers ---
@@ -2278,10 +2425,51 @@
       };
     }
 
+    // --- v1.2.1 Brand/Query Normalization & Hardened OFF Parsing ---
+    function cleanBrand(raw) {
+      if (!raw) return '';
+      const arr = Array.isArray(raw) ? raw : String(raw).split(',');
+      const cleaned = arr
+        .map(b => String(b || '').replace(/^[a-z]{2}:/i, '').trim())
+        .filter(Boolean);
+      return [...new Set(cleaned)].slice(0, 2).join(', ');
+    }
+
+    function normalizeSearchQuery(q) {
+      return String(q || '')
+        .toLowerCase()
+        .replace(/ё/g, 'е')
+        .replace(/\bкруасан(ы|а|ов)?\b/g, 'круассан$1')
+        .replace(/\bсэндвич(и|а|ей)?\b/g, 'сендвич$1')
+        .replace(/\bкапуччино\b/g, 'капучино')
+        .replace(/\bэкспрессо\b/g, 'эспрессо')
+        .trim();
+    }
+
+    function buildSearchVariants(rawQ) {
+      const q = String(rawQ || '').trim();
+      const norm = normalizeSearchQuery(q);
+      const variants = [norm];
+      if (norm !== q.toLowerCase()) variants.push(q);
+      // If mixed Cyrillic + Latin (e.g. "круассан 7 days"), also try brand/latin token query
+      const hasCyr = /[а-яё]/i.test(norm);
+      const hasLat = /[a-z]/i.test(norm);
+      if (hasCyr && hasLat) {
+        const latPart = norm.replace(/[а-яё]+/gi, ' ').replace(/\s+/g, ' ').trim();
+        if (latPart.length >= 2) {
+          variants.push(latPart);
+          if (/7\s*days/i.test(latPart)) variants.push('7days');
+        }
+      }
+      return [...new Set(variants.filter(v => v.length >= 2))];
+    }
+
     function parseOffProduct(p) {
       if (!p) return null;
-      const title = (p.product_name_ru || p.product_name || '').trim();
-      if (!title) return null;
+      const title = (p.product_name_ru || p.product_name || p.generic_name_ru || p.generic_name || '').trim();
+      const brand = cleanBrand(p.brands);
+      if (!title && !brand) return null;
+      const displayTitle = title || brand;
       const n = p.nutriments || {};
       let kcal = num(n['energy-kcal_100g']);
       if (!kcal && n['energy_100g']) {
@@ -2293,19 +2481,21 @@
       if (!kcal && (protein || carbs || fat)) {
         kcal = protein * 4 + carbs * 4 + fat * 9;
       }
-      const brand = (p.brands || '').split(',')[0].trim();
+      const hasMacros = kcal > 0 || protein > 0 || carbs > 0 || fat > 0;
       const servingW = parseWeightGrams(p.serving_size);
       const qtyW = parseWeightGrams(p.quantity);
       const defaultWeight = servingW || (qtyW && qtyW <= 500 ? qtyW : 100);
       const metaRaw = [brand, p.serving_size || p.quantity].filter(Boolean).join(' · ');
 
       return {
-        id: `off_${uid()}`,
+        id: `off_${p.code || uid()}`,
+        code: p.code || '',
         source: 'off',
         sourceLabel: 'OFF',
-        title,
-        baseTitle: title,
+        title: displayTitle,
+        baseTitle: displayTitle,
         brand: metaRaw || 'Open Food Facts',
+        hasMacros,
         per100: {
           kcal: Math.round(kcal),
           protein: round1(protein),
@@ -2330,6 +2520,7 @@
       }
       try {
         const res = await fetch(url, { signal: ctrl.signal });
+        if (res.status === 404) return null;
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return await res.json();
       } finally {
@@ -2350,11 +2541,18 @@
       }
 
       if (!combined.length) {
-        searchResultsEl.innerHTML = '<div class="empty-state" style="padding:12px;">Ничего не найдено. Попробуйте другое название или добавьте вручную ниже.</div>';
+        searchResultsEl.innerHTML = `
+          <div class="search-empty-actions">
+            <div>Ничего не найдено по запросу «${esc(q)}».</div>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnAddCustomFromSearch" style="min-height:44px;width:100%;">
+              + Добавить вручную с пересчётом на 100 г
+            </button>
+          </div>
+        `;
         return;
       }
 
-      searchResultsEl.innerHTML = combined.map((item, idx) => {
+      const listHtml = combined.map((item, idx) => {
         const badgeCls = item.source === 'preset' ? 'src-preset' : item.source === 'local' ? 'src-local' : 'src-off';
         return `
           <button type="button" class="search-item" data-sr-idx="${idx}">
@@ -2373,23 +2571,29 @@
           </button>
         `;
       }).join('');
+
+      searchResultsEl.innerHTML = listHtml + `
+        <button type="button" class="btn btn-secondary btn-sm" id="btnAddCustomFromSearch" style="min-height:44px;width:100%;margin-top:2px;">
+          + Нет нужного? Добавить вручную на 100 г
+        </button>
+      `;
     }
 
     function runLocalSearch(q) {
-      const normQ = q.toLowerCase().trim();
+      const normQ = normalizeSearchQuery(q);
       if (!normQ) return [];
       const terms = normQ.split(/\s+/).filter(Boolean);
       const matches = [];
 
       db.presets.forEach(p => {
-        const hay = p.title.toLowerCase();
+        const hay = normalizeSearchQuery(p.title);
         if (terms.every(t => hay.includes(t))) {
           matches.push(normalizePresetItem(p));
         }
       });
 
       LOCAL_FOOD_DB.forEach(f => {
-        const hay = `${f.title} ${f.aliases || ''}`.toLowerCase();
+        const hay = normalizeSearchQuery(`${f.title} ${f.aliases || ''}`);
         if (terms.every(t => hay.includes(t))) {
           matches.push({
             id: f.id,
@@ -2398,6 +2602,7 @@
             title: f.title,
             baseTitle: f.title,
             brand: 'Базовый продукт',
+            hasMacros: true,
             per100: { kcal: f.kcal, protein: f.protein, carbs: f.carbs, fat: f.fat },
             defaultWeight: 100,
             unit: 'г'
@@ -2408,32 +2613,63 @@
       return matches;
     }
 
-    function setSearchStatus(html) {
+    function setSearchStatus(html, cls = '') {
+      searchStatusEl.className = 'search-status' + (cls ? ` ${cls}` : '');
       searchStatusEl.innerHTML = html;
+    }
+
+    async function queryOffEndpoint(queryText, signal) {
+      // Primary: fast Search-a-licious API (avoids cgi/search.pl HTTP 503 errors)
+      const salUrl = `https://search.openfoodfacts.org/search?q=${encodeURIComponent(queryText)}&page_size=20&fields=code,product_name,product_name_ru,brands,nutriments,serving_size,quantity`;
+      try {
+        const data = await fetchWithTimeout(salUrl, 8000, signal);
+        const hits = Array.isArray(data && data.hits) ? data.hits : Array.isArray(data && data.products) ? data.products : [];
+        return hits.map(parseOffProduct).filter(Boolean);
+      } catch (err) {
+        if (err && err.name === 'AbortError') throw err;
+        // Fallback: legacy cgi/search.pl on world.openfoodfacts.org
+        const cgiUrl = `https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(queryText)}&search_simple=1&action=process&json=1&page_size=12&fields=code,product_name,product_name_ru,brands,nutriments,serving_size,quantity`;
+        const data = await fetchWithTimeout(cgiUrl, 8000, signal);
+        const prods = Array.isArray(data && data.products) ? data.products : [];
+        return prods.map(parseOffProduct).filter(Boolean);
+      }
     }
 
     async function runOpenFoodFactsSearch(q, seq) {
       if (searchAbortCtrl) searchAbortCtrl.abort();
       searchAbortCtrl = new AbortController();
+      const signal = searchAbortCtrl.signal;
 
-      setSearchStatus('<span class="spinner"></span><span>Ищем брендовые продукты в Open Food Facts...</span>');
-
-      const url = `https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&action=process&json=1&page_size=12&fields=product_name,product_name_ru,brands,nutriments,serving_size,quantity`;
+      setSearchStatus('<span class="spinner"></span><span>Ищем в базе…</span>');
 
       try {
-        const data = await fetchWithTimeout(url, 8000, searchAbortCtrl.signal);
-        if (seq !== searchSeq) return;
-        const products = Array.isArray(data && data.products) ? data.products : [];
-        currentOffItems = products.map(parseOffProduct).filter(Boolean);
+        const variants = buildSearchVariants(q);
+        let collected = [];
+        const seen = new Set();
+
+        for (const variant of variants) {
+          const items = await queryOffEndpoint(variant, signal);
+          if (seq !== searchSeq) return;
+          items.forEach(it => {
+            const key = it.code || `${it.title.toLowerCase()}_${it.per100.kcal}`;
+            if (!seen.has(key) && it.hasMacros) {
+              seen.add(key);
+              collected.push(it);
+            }
+          });
+          if (collected.length >= 4) break;
+        }
+
+        currentOffItems = collected.slice(0, 12);
         renderSearchResults();
         if (currentOffItems.length) {
-          setSearchStatus(`Найдено онлайн: ${currentOffItems.length}`);
+          setSearchStatus(`Найдено онлайн с КБЖУ: ${currentOffItems.length}`, 'status-ok');
         } else {
-          setSearchStatus('В онлайн-базе совпадений нет');
+          setSearchStatus('В онлайн-базе товаров с КБЖУ не найдено — попробуйте бренд или добавьте вручную');
         }
       } catch (err) {
         if (seq !== searchSeq || (err && err.name === 'AbortError')) return;
-        setSearchStatus('Онлайн-поиск недоступен (показаны локальные результаты)');
+        setSearchStatus('Ошибка сети при онлайн-поиске (показаны локальные результаты)', 'status-error');
       }
     }
 
@@ -2465,10 +2701,10 @@
         return;
       }
 
-      setSearchStatus('<span class="spinner"></span><span>Подключаем онлайн-поиск...</span>');
+      setSearchStatus('<span class="spinner"></span><span>Ищем в базе…</span>');
       searchDebounceTimer = setTimeout(() => {
         runOpenFoodFactsSearch(q, seq);
-      }, 500);
+      }, 450);
     }
 
     foodSearchInput.addEventListener('input', handleSearchInput);
@@ -2480,6 +2716,12 @@
     });
 
     searchResultsEl.addEventListener('click', (e) => {
+      const customBtn = e.target.closest('#btnAddCustomFromSearch');
+      if (customBtn) {
+        haptic('light');
+        openCustomProductModal(foodSearchInput.value.trim());
+        return;
+      }
       const btn = e.target.closest('[data-sr-idx]');
       if (!btn) return;
       const combined = [...currentLocalItems, ...currentOffItems];
@@ -2489,41 +2731,181 @@
       openProductModal(item);
     });
 
-    // --- Barcode Scanner (Telegram WebApp) ---
+    // --- Barcode Scanner Modal (EAN-13 / EAN-8 via html5-qrcode + manual input) ---
+    const scannerModal = document.getElementById('scannerModal');
+    const scannerMsg = document.getElementById('scannerMsg');
+    const btnCloseScanner = document.getElementById('btnCloseScanner');
+    const manualBarcodeForm = document.getElementById('manualBarcodeForm');
+    const manualBarcodeInput = document.getElementById('manualBarcodeInput');
+    const btnTgNativeScan = document.getElementById('btnTgNativeScan');
+
+    let html5QrInstance = null;
+    let scannerRunning = false;
+    let scanLock = false;
+
+    if (tg && typeof tg.showScanQrPopup === 'function') {
+      btnTgNativeScan.style.display = 'inline-flex';
+    }
+
+    function showScannerMsg(text) {
+      scannerMsg.style.display = 'block';
+      scannerMsg.textContent = text;
+    }
+
+    function hideScannerMsg() {
+      scannerMsg.style.display = 'none';
+      scannerMsg.textContent = '';
+    }
+
+    async function stopCameraScanner() {
+      if (html5QrInstance && scannerRunning) {
+        try {
+          await html5QrInstance.stop();
+        } catch (_) {}
+        try {
+          html5QrInstance.clear();
+        } catch (_) {}
+      }
+      scannerRunning = false;
+    }
+
+    function closeScannerModal() {
+      stopCameraScanner();
+      scannerModal.classList.remove('open');
+      scanLock = false;
+    }
+
+    async function startCameraScanner() {
+      hideScannerMsg();
+      if (typeof window.Html5Qrcode !== 'function') {
+        showScannerMsg('Библиотека камеры ещё загружается или недоступна. Введите штрихкод вручную ниже.');
+        return;
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showScannerMsg('Камера недоступна в этом браузере. Введите штрихкод вручную ниже.');
+        return;
+      }
+      try {
+        await stopCameraScanner();
+        html5QrInstance = new window.Html5Qrcode('scannerReader', {
+          formatsToSupport: [
+            window.Html5QrcodeSupportedFormats.EAN_13,
+            window.Html5QrcodeSupportedFormats.EAN_8,
+            window.Html5QrcodeSupportedFormats.UPC_A,
+            window.Html5QrcodeSupportedFormats.UPC_E,
+            window.Html5QrcodeSupportedFormats.CODE_128,
+            window.Html5QrcodeSupportedFormats.QR_CODE
+          ],
+          verbose: false
+        });
+        scannerRunning = true;
+        await html5QrInstance.start(
+          { facingMode: 'environment' },
+          { fps: 10, qrbox: { width: 250, height: 120 }, aspectRatio: 1.777778 },
+          (decodedText) => {
+            if (scanLock) return;
+            const digits = String(decodedText || '').replace(/\D/g, '');
+            if (digits.length >= 8) {
+              scanLock = true;
+              haptic('medium');
+              closeScannerModal();
+              lookupBarcode(digits);
+            }
+          },
+          () => {}
+        );
+      } catch (err) {
+        scannerRunning = false;
+        showScannerMsg('Нет доступа к камере. Разрешите камеру в настройках или введите штрихкод вручную ниже.');
+      }
+    }
+
+    async function openScannerModal() {
+      scanLock = false;
+      manualBarcodeInput.value = '';
+      scannerModal.classList.add('open');
+      await startCameraScanner();
+    }
+
     async function lookupBarcode(rawCode) {
       const code = String(rawCode || '').replace(/\D/g, '');
-      if (!code) {
-        showToast('Штрихкод не распознан. Попробуйте поиск по названию');
+      if (code.length < 6) {
+        showToast('Некорректный штрихкод — введите цифры с упаковки');
         return;
       }
 
-      setSearchStatus(`<span class="spinner"></span><span>Ищем штрихкод ${esc(code)}...</span>`);
-      const url = `https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}.json`;
-      try {
-        const data = await fetchWithTimeout(url, 8000);
-        setSearchStatus('');
-        if (!data || data.status !== 1 || !data.product) {
-          showToast('Товар не найден по штрихкоду. Попробуйте поиск по названию');
-          return;
+      setSearchStatus(`<span class="spinner"></span><span>Ищем штрихкод ${esc(code)} в базе…</span>`);
+      const hosts = ['world.openfoodfacts.org', 'ru.openfoodfacts.org'];
+      let sawNetworkError = false;
+
+      for (const host of hosts) {
+        const url = `https://${host}/api/v2/product/${encodeURIComponent(code)}.json`;
+        try {
+          const data = await fetchWithTimeout(url, 8000);
+          if (data && data.status === 1 && data.product) {
+            const parsed = parseOffProduct(data.product);
+            if (parsed) {
+              setSearchStatus(
+                parsed.hasMacros
+                  ? `Найден товар по штрихкоду ${esc(code)}`
+                  : 'Товар найден, но без КБЖУ — проверьте данные вручную',
+                parsed.hasMacros ? 'status-ok' : ''
+              );
+              haptic('medium');
+              if (parsed.hasMacros) {
+                openProductModal(parsed);
+              } else {
+                openCustomProductModal(parsed.title, parsed.defaultWeight);
+              }
+              return;
+            }
+          }
+        } catch (_) {
+          sawNetworkError = true;
         }
-        const parsed = parseOffProduct(data.product);
-        if (!parsed) {
-          showToast('Нет данных КБЖУ для этого товара. Попробуйте поиск по названию');
-          return;
-        }
-        haptic('medium');
-        openProductModal(parsed);
-      } catch (_) {
-        setSearchStatus('');
-        showToast('Не удалось загрузить товар. Попробуйте поиск по названию');
+      }
+
+      if (sawNetworkError) {
+        setSearchStatus(`Ошибка сети при поиске штрихкода ${esc(code)}`, 'status-error');
+        showToast('Ошибка сети — проверьте интернет или введите название');
+      } else {
+        setSearchStatus(`Штрихкод ${esc(code)} не найден — попробуйте ввести название`, 'status-error');
+        showToast('Не найдено по штрихкоду — попробуйте ввести название');
+        foodSearchInput.value = '';
+        searchResultsEl.innerHTML = `
+          <div class="search-empty-actions">
+            <div>Товар со штрихкодом <b>${esc(code)}</b> не найден в Open Food Facts.</div>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnAddCustomFromSearch" style="min-height:44px;width:100%;">
+              + Добавить вручную с пересчётом на 100 г
+            </button>
+          </div>
+        `;
       }
     }
 
     btnScanBarcode.addEventListener('click', () => {
       haptic('light');
+      openScannerModal();
+    });
+
+    btnCloseScanner.addEventListener('click', closeScannerModal);
+    scannerModal.addEventListener('click', (e) => {
+      if (e.target === scannerModal) closeScannerModal();
+    });
+
+    manualBarcodeForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = manualBarcodeInput.value.trim();
+      if (!val) return;
+      closeScannerModal();
+      lookupBarcode(val);
+    });
+
+    btnTgNativeScan.addEventListener('click', () => {
+      closeScannerModal();
       if (tg && typeof tg.showScanQrPopup === 'function') {
         try {
-          tg.showScanQrPopup({ text: 'Наведите камеру на штрихкод продукта' }, (scannedText) => {
+          tg.showScanQrPopup({ text: 'Наведите камеру на QR или штрихкод' }, (scannedText) => {
             try {
               if (typeof tg.closeScanQrPopup === 'function') tg.closeScanQrPopup();
             } catch (_) {}
@@ -2531,19 +2913,37 @@
             return true;
           });
         } catch (_) {
-          showToast('Сканер недоступен. Попробуйте поиск по названию');
+          showToast('Сканер Telegram недоступен — введите штрихкод вручную');
         }
-      } else {
-        showToast('Сканер доступен в Telegram. Найдите продукт по названию');
       }
     });
 
-    // --- Product Portion Modal ---
+    // --- Product Portion Modal (standard + custom per-100g) ---
+    const pmCustomFields = document.getElementById('pmCustomFields');
+    const pmCustomTitle = document.getElementById('pmCustomTitle');
+    const pmCustomKcal = document.getElementById('pmCustomKcal');
+    const pmCustomProtein = document.getElementById('pmCustomProtein');
+    const pmCustomCarbs = document.getElementById('pmCustomCarbs');
+    const pmCustomFat = document.getElementById('pmCustomFat');
+
+    function getActivePer100() {
+      if (!activeSearchItem) return { kcal: 0, protein: 0, carbs: 0, fat: 0 };
+      if (activeSearchItem.isCustom) {
+        const p = num(pmCustomProtein.value);
+        const c = num(pmCustomCarbs.value);
+        const f = num(pmCustomFat.value);
+        const kRaw = pmCustomKcal.value.trim();
+        const k = kRaw !== '' ? num(kRaw) : Math.round(p * 4 + c * 4 + f * 9);
+        return { kcal: k, protein: p, carbs: c, fat: f };
+      }
+      return activeSearchItem.per100;
+    }
+
     function updateProductCalc() {
       if (!activeSearchItem) return;
       const w = Math.max(0, num(pmWeight.value));
       const factor = w / 100;
-      const p = activeSearchItem.per100;
+      const p = getActivePer100();
       pmCalcKcal.textContent = Math.round(p.kcal * factor);
       pmCalcProtein.textContent = round1(p.protein * factor);
       pmCalcCarbs.textContent = round1(p.carbs * factor);
@@ -2560,6 +2960,8 @@
       pmTitle.textContent = item.title;
       const badgeCls = item.source === 'preset' ? 'src-preset' : item.source === 'local' ? 'src-local' : 'src-off';
       pmSub.innerHTML = `<span class="src-badge ${badgeCls}">${esc(item.sourceLabel)}</span><span>${esc(item.brand || '')}</span>`;
+      pmPer100.style.display = 'flex';
+      pmCustomFields.style.display = 'none';
       pmPer100.innerHTML = `
         <span>На 100 ${unit}:</span>
         <span class="meal-macros">
@@ -2575,6 +2977,34 @@
       productModal.classList.add('open');
     }
 
+    function openCustomProductModal(prefillTitle = '', defaultW = 100) {
+      activeSearchItem = {
+        id: `custom_${uid()}`,
+        source: 'local',
+        sourceLabel: 'Вручную',
+        title: prefillTitle || 'Свой продукт',
+        baseTitle: prefillTitle || 'Свой продукт',
+        brand: 'Пересчёт на 100 г',
+        isCustom: true,
+        per100: { kcal: 0, protein: 0, carbs: 0, fat: 0 },
+        defaultWeight: defaultW || 100,
+        unit: 'г'
+      };
+      pmTitle.textContent = 'Свой продукт (на 100 г)';
+      pmSub.innerHTML = '<span class="src-badge src-local">Вручную</span><span>Укажите КБЖУ на 100 г с этикетки</span>';
+      pmPer100.style.display = 'none';
+      pmCustomFields.style.display = 'block';
+      pmCustomTitle.value = prefillTitle || '';
+      pmCustomKcal.value = '';
+      pmCustomProtein.value = '';
+      pmCustomCarbs.value = '';
+      pmCustomFat.value = '';
+      pmWeight.value = defaultW || 100;
+      pmSavePreset.checked = true;
+      updateProductCalc();
+      productModal.classList.add('open');
+    }
+
     function closeProductModal() {
       productModal.classList.remove('open');
       activeSearchItem = null;
@@ -2585,7 +3015,9 @@
       if (e.target === productModal) closeProductModal();
     });
 
-    pmWeight.addEventListener('input', updateProductCalc);
+    [pmWeight, pmCustomKcal, pmCustomProtein, pmCustomCarbs, pmCustomFat].forEach(el => {
+      el.addEventListener('input', updateProductCalc);
+    });
 
     pmWeightPresets.addEventListener('click', (e) => {
       const chip = e.target.closest('[data-w]');
@@ -2600,11 +3032,21 @@
       if (!activeSearchItem) return;
       const w = Math.max(1, num(pmWeight.value));
       const factor = w / 100;
-      const p = activeSearchItem.per100;
+      const p = getActivePer100();
       const unit = activeSearchItem.unit || 'г';
       const wFmt = Math.round(w);
 
-      const title = `${activeSearchItem.baseTitle} (${wFmt} ${unit})`;
+      let baseName = activeSearchItem.baseTitle;
+      if (activeSearchItem.isCustom) {
+        baseName = pmCustomTitle.value.trim();
+        if (!baseName) {
+          showToast('Введите название продукта');
+          pmCustomTitle.focus();
+          return;
+        }
+      }
+
+      const title = `${baseName} (${wFmt} ${unit})`;
       const kcal = Math.round(p.kcal * factor);
       const protein = round1(p.protein * factor);
       const carbs = round1(p.carbs * factor);
